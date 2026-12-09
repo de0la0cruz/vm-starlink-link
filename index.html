@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>VM to Starlink link</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{font-family:-apple-system,Helvetica,Arial,sans-serif;background:#111;color:#eee;max-width:720px;margin:40px auto;padding:0 16px}
+h1{font-size:24px}
+.steps{display:flex;gap:8px;margin:20px 0}
+.step{flex:1;padding:14px;text-align:center;border-radius:8px;background:#222;color:#777;border:2px solid #333}
+.step.active.nostart{background:#444;color:#fff;border-color:#888}
+.step.active.progress{background:#7a5a00;color:#fff;border-color:#ffb300}
+.step.active.complete{background:#0a6b2a;color:#fff;border-color:#2ecc71;box-shadow:0 0 18px #2ecc71}
+table{width:100%;border-collapse:collapse;margin-top:10px}
+td{padding:8px;border-bottom:1px solid #333}td:first-child{color:#aaa;width:40%}
+.note{margin-top:20px;color:#bbb;font-size:14px}
+.flag{display:inline-block;padding:2px 8px;border-radius:4px}
+.flag.no{background:#6b1a1a}.flag.yes{background:#0a6b2a}
+</style></head><body>
+<h1>VM to Starlink link</h1>
+<div class="steps">
+<div class="step" id="s-nostart">Not started</div>
+<div class="step" id="s-progress">In progress</div>
+<div class="step" id="s-complete">Complete</div>
+</div>
+<table id="t"></table>
+<p class="note" id="note"></p>
+<p class="note">Complete lights up only when the VM public IP resolves to Starlink in Detroit (starlink_public_ip is true). Data below is from the last verified check; it reloads status.json every 30 seconds when served over http.</p>
+<script>
+var FALLBACK={"status":"in progress","interface":"enp0s3","address":"172.30.0.2/24","gateway":"172.30.0.1","public_ip":"73.161.26.193","isp":"Comcast (Ann Arbor, MI)","checked":"2026-12-09 10:17 AM ET","starlink_public_ip":false,"tailscale":"Logged out; userspace-networking; awaiting Edgar login approval","note":"Not complete."};
+function render(d){
+  var done=(d.starlink_public_ip===true);
+  var st=done?"complete":(String(d.status).toLowerCase()==="not started"?"not started":"in progress");
+  ["nostart","progress","complete"].forEach(function(k){document.getElementById("s-"+k).className="step"});
+  var id=st==="complete"?"complete":st==="not started"?"nostart":"progress";
+  document.getElementById("s-"+id).className="step active "+id;
+  var rows=[["Status",st],["Interface",d.interface+" ("+d.address+")"],["Gateway",d.gateway],["Public IP",d.public_ip],["ISP",d.isp],
+   ["Public IP is Starlink (Detroit)",'<span class="flag '+(done?"yes":"no")+'">'+(done?"true":"false")+'</span>'],
+   ["Tailscale",d.tailscale||""],["Last verified check",d.checked]];
+  document.getElementById("t").innerHTML=rows.map(function(r){return "<tr><td>"+r[0]+"</td><td>"+r[1]+"</td></tr>"}).join("");
+  document.getElementById("note").textContent=d.note||"";
+}
+render(FALLBACK);
+function load(){fetch("status.json?"+Date.now()).then(function(r){return r.json()}).then(render).catch(function(){})}
+load();setInterval(load,30000);
+</script></body></html>

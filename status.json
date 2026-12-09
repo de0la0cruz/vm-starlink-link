@@ -1,0 +1,13 @@
+{
+  "project": "vm-starlink-link",
+  "status": "in progress",
+  "interface": "enp0s3",
+  "address": "172.30.0.2/24",
+  "gateway": "172.30.0.1",
+  "public_ip": "73.161.26.193",
+  "isp": "Comcast (Ann Arbor, MI)",
+  "checked": "2026-12-09 10:17 AM ET",
+  "starlink_public_ip": false,
+  "tailscale": "Logged out; userspace-networking; awaiting Edgar login approval",
+  "note": "Not complete. Completed state only when VM public IP resolves to Starlink in Detroit."
+}
